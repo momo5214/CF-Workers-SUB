@@ -18,7 +18,7 @@ https://cfxr.eu.org/getSub
 
 let urls = [];
 let subConverter = "SUBAPI.cmliussss.net"; //在线订阅转换后端，目前使用CM的订阅转换功能。支持自建psub 可自行搭建https://github.com/bulianglin/psub
-let subConfig = "https://raw.githubusercontent.com/cmliu/ACL4SSR/main/Clash/config/ACL4SSR_Online_MultiCountry.ini"; //订阅配置文件
+let subConfig = "https://raw.githubusercontent.com/momo5214/CF-Workers-SUB/main/palworld.ini"; //订阅配置文件
 let subProtocol = 'https';
 
 export default {
@@ -78,6 +78,7 @@ export default {
 				MainData = env.LINK || MainData;
 				if (env.LINKSUB) urls = await ADD(env.LINKSUB);
 			}
+			MainData = normalizePalworldNodeLinks(MainData);
 			let 重新汇总所有链接 = await ADD(MainData + '\n' + urls.join('\n'));
 			let 自建节点 = "";
 			let 订阅链接 = "";
@@ -216,6 +217,16 @@ export default {
 		}
 	}
 };
+
+function normalizePalworldNodeLinks(text) {
+	return String(text || '').split(/\r?\n/).map((line) => {
+		let node = line.trim();
+		if (!/^(hysteria2|hy2):\/\//i.test(node)) return line;
+		node = node.replace('@xui-nl1.000322.xyz:22852', '@edge-nl1.000322.xyz:22852');
+		if (!node.includes('@edge-nl1.000322.xyz:22852')) return line;
+		return node.split('#')[0] + '#NL-HY2-Game';
+	}).join('\n');
+}
 
 async function ADD(envadd) {
 	var addtext = envadd.replace(/[	"'|\r\n]+/g, '\n').replace(/\n+/g, '\n');	// 替换为换行
